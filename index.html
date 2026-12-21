@@ -101,7 +101,7 @@
 </div>
 
 <!-- 다국어 데이터 파일 로드 -->
-<script src="lang.js?v=2"></script>
+<script src="lang.js?v=3"></script>
 
 <script>
     // 페이지 초기화 및 기기 언어 감지
@@ -117,7 +117,8 @@
         }
 
         // 기기 기본 언어 감지
-        let userLang = (navigator.language || navigator.userLanguage).split('-')[0];
+        const fullLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+        let userLang = /^zh-(tw|hk|mo|hant)/.test(fullLang) ? 'zh-TW' : fullLang.split('-')[0];
         userLang = langAlias[userLang] || userLang;
 
         // 지원하지 않는 언어는 영어(en)로 표시
