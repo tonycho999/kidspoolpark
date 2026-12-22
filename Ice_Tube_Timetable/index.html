@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아이스튜브슬라이드 시간표 / Ice Tube Slide Timetable</title>
+
+    <!-- 구글 Noto Sans 다국어 폰트 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --text-color: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Noto Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px 15px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* 헤더 영역 */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 25px 15px;
+            border-radius: 16px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            word-break: keep-all;
+        }
+
+        /* 언어 선택 드롭다운 */
+        .lang-select-wrapper {
+            margin-top: 15px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.95);
+            color: var(--text-color);
+            font-weight: bold;
+            outline: none;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* 이미지 영역 */
+        .guide-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 id="mainTitle">아이스튜브슬라이드 시간표</h1>
+        <div class="lang-select-wrapper">
+            <select id="langSelect" onchange="changeLanguage()"></select>
+        </div>
+    </header>
+
+    <!-- 언어별 시간표 이미지 (1장) -->
+    <main id="imageView"></main>
+</div>
+
+<!-- 다국어 데이터 파일 로드 (lang.js 수정 시 숫자 올리기) -->
+<script src="lang.js?v=1"></script>
+
+<script>
+    // 페이지 초기화 및 기기 언어 감지
+    document.addEventListener('DOMContentLoaded', () => {
+        const selectElement = document.getElementById('langSelect');
+
+        // 드롭다운 옵션 생성
+        for (const [code, data] of Object.entries(langData)) {
+            const option = document.createElement('option');
+            option.value = code;
+            option.textContent = data.langName;
+            selectElement.appendChild(option);
+        }
+
+        // 기기 기본 언어 감지
+        let userLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase().split('-')[0];
+        userLang = langAlias[userLang] || userLang;
+
+        // 지원하지 않는 언어는 영어(en)로 표시
+        if (!langData[userLang]) {
+            userLang = 'en';
+        }
+
+        selectElement.value = userLang;
+        updateUI(userLang);
+    });
+
+    // 언어 선택 변경 시 실행
+    function changeLanguage() {
+        const selectedLang = document.getElementById('langSelect').value;
+        updateUI(selectedLang);
+    }
+
+    // 제목 및 이미지 변경
+    function updateUI(lang) {
+        const data = langData[lang];
+        const title = document.getElementById('mainTitle');
+
+        document.documentElement.lang = lang;
+        title.innerText = data.mainTitle;
+        title.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+
+        document.getElementById('imageView').innerHTML =
+            `<img src="${IMG_PATH}${data.img}.jpg" alt="${data.mainTitle}" class="guide-img">`;
+    }
+</script>
+
+</body>
+</html>
